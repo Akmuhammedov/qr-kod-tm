@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="tk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Çalt QR Kod Dörediji — Aşyr Akmuhammedow</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #0e1626;
+      --border: #1e2d4a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #00f5d4;
+      --blue: #3b82f6;
+      --green: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #10203d 0%, var(--bg) 65%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 18px;
+    }
+
+    .box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 0 35px rgba(0, 245, 212, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      background: linear-gradient(90deg, var(--cyan), var(--blue), var(--green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      font-weight: 600;
+    }
+
+    .qr-stage {
+      background: #060a12;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      position: relative;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .qr-stage.active {
+      border-color: var(--cyan);
+      box-shadow: 0 0 24px rgba(0, 245, 212, 0.16);
+    }
+
+    #qrcode {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 12px;
+      display: none;
+    }
+
+    #qrcode.show {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      animation: popIn 0.18s ease-out;
+    }
+
+    #qrcode img,
+    #qrcode canvas {
+      display: block;
+      width: 180px !important;
+      height: 180px !important;
+    }
+
+    .placeholder {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .color-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    input[type="color"] {
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-download {
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #041019;
+    }
+
+    .btn-clear {
+      background: #172238;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .input-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 82px;
+      resize: vertical;
+      background: #060a12;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    textarea:focus {
+      border-color: var(--cyan);
+    }
+
+    .footer-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.92);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="box">
+    <div class="top-bar">
+      <div class="title">QR KOD DÖREDIJI</div>
+      <span class="badge">DESSINE</span>
+    </div>
+
+    <div class="qr-stage" id="qrStage">
+      <div id="qrcode"></div>
+      <div class="placeholder" id="placeholder">
+        Aşakdaky meýdança URL ýa-da tekst ýazyň —<br />QR kod şu ýerde dessine peýda bolar.
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <div class="color-group">
+        <label for="qrColor">Reňk:</label>
+        <input type="color" id="qrColor" value="#070b14" title="QR koduň reňki" />
+        <button type="button" class="btn btn-clear" id="clearBtn">Arassala</button>
+      </div>
+      <button type="button" class="btn btn-download" id="downloadBtn">PNG Ýükle</button>
+    </div>
+
+    <div class="input-wrap">
+      <label for="textInput">URL ýa-da tekst ýazyň</label>
+      <textarea
+        id="textInput"
+        placeholder="Mysal üçin: https://example.com ýa-da islendik tekst..."
+        autofocus
+      ></textarea>
+    </div>
+
+    <div class="footer-note">Aşyr Akmuhammedow • Tarapyndan döredildi.</div>
+  </main>
+
+  <script>
+    const textInput = document.getElementById("textInput");
+    const qrContainer = document.getElementById("qrcode");
+    const qrStage = document.getElementById("qrStage");
+    const placeholder = document.getElementById("placeholder");
+    const qrColorInput = document.getElementById("qrColor");
+    const clearBtn = document.getElementById("clearBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+
+    let qrInstance = null;
+
+    function renderQR() {
+      const value = textInput.value.trim();
+      const darkColor = qrColorInput.value || "#070b14";
+
+      qrContainer.innerHTML = "";
+
+      if (!value) {
+        qrContainer.classList.remove("show");
+        qrStage.classList.remove("active");
+        placeholder.style.display = "block";
+        return;
+      }
+
+      placeholder.style.display = "none";
+      qrContainer.classList.add("show");
+      qrStage.classList.add("active");
+
+      qrInstance = new QRCode(qrContainer, {
+        text: value,
+        width: 240,
+        height: 240,
+        colorDark: darkColor,
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }
+
+    function downloadQR() {
+      const value = textInput.value.trim();
+      if (!value) {
+        textInput.focus();
+        return;
+      }
+
+      const canvas = qrContainer.querySelector("canvas");
+      const img = qrContainer.querySelector("img");
+
+      const exportCanvas = document.createElement("canvas");
+      const size = 600;
+      const pad = 36;
+      exportCanvas.width = size;
+      exportCanvas.height = size;
+      const ctx = exportCanvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, size, size);
+
+      if (canvas) {
+        ctx.drawImage(canvas, pad, pad, size - pad * 2, size - pad * 2);
+      } else if (img && img.src) {
+        const tempImg = new Image();
+        tempImg.crossOrigin = "anonymous";
+        tempImg.onload = () => {
+          ctx.drawImage(tempImg, pad, pad, size - pad * 2, size - pad * 2);
+          triggerDownload(exportCanvas);
+        };
+        tempImg.src = img.src;
+        return;
+      }
+
+      triggerDownload(exportCanvas);
+    }
+
+    function triggerDownload(canvasEl) {
+      const link = document.createElement("a");
+      link.download = "qr-kod.png";
+      link.href = canvasEl.toDataURL("image/png");
+      link.click();
+    }
+
+    textInput.addEventListener("input", renderQR);
+    qrColorInput.addEventListener("input", renderQR);
+    clearBtn.addEventListener("click", () => {
+      textInput.value = "";
+      renderQR();
+      textInput.focus();
+    });
+    downloadBtn.addEventListener("click", downloadQR);
+  </script>
+</body>
+</html>
